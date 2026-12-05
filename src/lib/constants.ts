@@ -65,6 +65,22 @@ export const SPLIT_METHODS: Record<SplitMethod, { label: string; hint: string }>
   percent: { label: "割合", hint: "一人ずつ割合（%）を指定します" },
 };
 
+/** プロフィールアイコンのプリセット（テスト版：仮のアイコン。本番画像に差し替え予定） */
+export const AVATAR_PRESETS = [
+  { key: "p01", bg: "#1d2a22", ring: "#4ade80", icon: "Cat" },
+  { key: "p02", bg: "#241d33", ring: "#a855f7", icon: "Dog" },
+  { key: "p03", bg: "#2b2216", ring: "#f59e0b", icon: "Bird" },
+  { key: "p04", bg: "#16202b", ring: "#3b82f6", icon: "Fish" },
+  { key: "p05", bg: "#1f1b26", ring: "#8b5cf6", icon: "Ghost" },
+  { key: "p06", bg: "#2a1b14", ring: "#f97316", icon: "Rabbit" },
+  { key: "p07", bg: "#14262a", ring: "#2dd4bf", icon: "Moon" },
+  { key: "p08", bg: "#1d2414", ring: "#84cc16", icon: "Turtle" },
+  { key: "p09", bg: "#2a1420", ring: "#ec4899", icon: "Star" },
+  { key: "p10", bg: "#1a1f2e", ring: "#60a5fa", icon: "Bug" },
+] as const;
+export type AvatarPresetKey = (typeof AVATAR_PRESETS)[number]["key"];
+export const AVATAR_PRESET_KEYS: readonly string[] = AVATAR_PRESETS.map((p) => p.key);
+
 export const AVATAR_COLORS = ["#1F7A55", "#2563EB", "#D97706", "#DB2777", "#7C3AED", "#0D9488", "#DC2626", "#475569"];
 
 /** グラフの系列色（validate_palette.js で検証済みのペア） */

@@ -17,6 +17,7 @@ export interface Profile {
   id: string;
   display_name: string;
   avatar_color: string;
+  avatar_key?: string | null;
 }
 export type PeopleMap = Record<string, Profile>;
 

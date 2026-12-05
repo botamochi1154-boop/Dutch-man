@@ -12,6 +12,7 @@ export default async function GroupLayout({ children, params }: { children: Reac
         memberAvatars={activeMembers.map((m) => ({
           name: people[m.user_id]?.display_name ?? "?",
           color: people[m.user_id]?.avatar_color ?? "#9aa5a0",
+          iconKey: people[m.user_id]?.avatar_key,
         }))}
       />
       {children}

@@ -17,7 +17,7 @@ export default async function SettingsPage() {
       <Card>
         <CardHeader title="プロフィール" description="グループのメンバーに表示されます" />
         <div className="px-5 pb-5 pt-4">
-          <ProfileForm name={profile.display_name} color={profile.avatar_color} />
+          <ProfileForm name={profile.display_name} color={profile.avatar_color} iconKey={profile.avatar_key} />
         </div>
       </Card>
 
