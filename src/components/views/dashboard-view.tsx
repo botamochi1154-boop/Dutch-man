@@ -120,7 +120,7 @@ export function DashboardView({ me, overview, summary, people, expenses, myShare
               return (
                 <li key={`${t.groupId}-${t.from}-${t.to}`}>
                   <Link href={`/groups/${t.groupId}/settle`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-canvas/70 sm:px-5">
-                    <Avatar name={other?.display_name ?? "?"} color={other?.avatar_color ?? "#9aa5a0"} iconKey={other?.avatar_key} size={40} />
+                    <Avatar name={other?.display_name ?? "?"} color={other?.avatar_color ?? "#9aa5a0"} size={40} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[15px] font-semibold text-ink">
                         {other?.display_name}さん{pay ? "に支払う" : "から受け取る"}

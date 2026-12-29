@@ -27,7 +27,7 @@ export function AppShell({
   unread,
 }: {
   children: ReactNode;
-  profile: { id: string; display_name: string; avatar_color: string; avatar_key?: string | null };
+  profile: { id: string; display_name: string; avatar_color: string };
   unread: number;
 }) {
   const path = usePathname();
@@ -77,7 +77,7 @@ export function AppShell({
           })}
         </nav>
         <Link href="/settings" className="m-3 flex items-center gap-3 rounded-xl p-2.5 hover:bg-canvas">
-          <Avatar name={profile.display_name} color={profile.avatar_color} iconKey={profile.avatar_key} size={36} />
+          <Avatar name={profile.display_name} color={profile.avatar_color} size={36} />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold text-ink">{profile.display_name}</p>
             <p className="text-xs text-muted">プロフィール・設定</p>

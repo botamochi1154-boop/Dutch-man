@@ -1,9 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
-import { Bug, Bird, Cat, Dog, Fish, Ghost, Moon, Rabbit, Star, Turtle, CircleAlert, CircleCheck, Info, TriangleAlert, type LucideIcon } from "lucide-react";
-import { AVATAR_PRESETS } from "@/lib/constants";
+import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
 import { cn, initial } from "@/lib/utils";
-
-const PRESET_ICONS: Record<string, LucideIcon> = { Bug, Bird, Cat, Dog, Fish, Ghost, Moon, Rabbit, Star, Turtle };
 
 export function Badge({
   tone = "neutral",
@@ -31,33 +28,13 @@ export function Avatar({
   size = 36,
   className,
   ring,
-  iconKey,
 }: {
   name: string;
   color: string;
   size?: number;
   className?: string;
   ring?: boolean;
-  iconKey?: string | null;
 }) {
-  const preset = iconKey ? AVATAR_PRESETS.find((p) => p.key === iconKey) : undefined;
-  if (preset) {
-    const Icon = PRESET_ICONS[preset.icon];
-    return (
-      <span
-        aria-hidden
-        className={cn("inline-flex shrink-0 items-center justify-center rounded-full select-none", ring && "ring-2 ring-white", className)}
-        style={{
-          width: size,
-          height: size,
-          backgroundColor: preset.bg,
-          border: `${Math.max(2, Math.round(size * 0.05))}px solid ${preset.ring}`,
-        }}
-      >
-        {Icon && <Icon style={{ width: Math.round(size * 0.5), height: Math.round(size * 0.5), color: preset.ring }} strokeWidth={2.2} />}
-      </span>
-    );
-  }
   return (
     <span
       aria-hidden
@@ -73,13 +50,13 @@ export function Avatar({
   );
 }
 
-export function AvatarStack({ people, max = 5, size = 28 }: { people: { name: string; color: string; iconKey?: string | null }[]; max?: number; size?: number }) {
+export function AvatarStack({ people, max = 5, size = 28 }: { people: { name: string; color: string }[]; max?: number; size?: number }) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
   return (
     <div className="flex -space-x-2">
       {shown.map((p, i) => (
-        <Avatar key={i} name={p.name} color={p.color} iconKey={p.iconKey} size={size} ring />
+        <Avatar key={i} name={p.name} color={p.color} size={size} ring />
       ))}
       {rest > 0 && (
         <span

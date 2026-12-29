@@ -51,7 +51,7 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
             <Wallet className="size-4 text-muted" />
             <dt className="sr-only">支払った人</dt>
             <dd className="flex items-center gap-1.5">
-              <Avatar name={payer?.display_name ?? "?"} color={payer?.avatar_color ?? "#9aa5a0"} iconKey={payer?.avatar_key} size={20} />
+              <Avatar name={payer?.display_name ?? "?"} color={payer?.avatar_color ?? "#9aa5a0"} size={20} />
               <span className="font-semibold text-ink">{name(expense.paid_by)}</span>が支払い
             </dd>
           </div>
@@ -87,7 +87,7 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
             const isPayer = s.user_id === expense.paid_by;
             return (
               <li key={s.id} className="flex items-center gap-3 py-3">
-                <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} size={32} />
+                <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} size={32} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{name(s.user_id)}</p>
                   <p className="text-[11px] text-muted">
