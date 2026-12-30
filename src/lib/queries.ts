@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { createClient, type ServerSupabase } from "@/lib/supabase/server";
-import { isUuid } from "@/lib/utils";
+import { avatarLabels, isUuid } from "@/lib/utils";
 import type {
   ActivityLog,
   AppNotification,
@@ -74,7 +74,8 @@ export const getMyProfile = cache(async (): Promise<Profile & { email: string }>
 /** 自分と、同じグループのメンバーのプロフィール（RLS で他人は返らない） */
 export async function getPeople(db: ServerSupabase): Promise<PeopleMap> {
   const rows = must<Profile[]>(await selectProfiles<Profile[]>(db, (q) => q), []);
-  return Object.fromEntries(rows.map((p) => [p.id, p]));
+  const labels = avatarLabels(rows);
+  return Object.fromEntries(rows.map((p) => [p.id, { ...p, avatar_label: labels[p.id] }]));
 }
 
 export async function getOverview(db: ServerSupabase): Promise<GroupOverview[]> {

@@ -16,7 +16,7 @@ export function GroupChrome({
   memberAvatars,
 }: {
   group: { id: string; name: string; icon: GroupIconKey; color: GroupColor };
-  memberAvatars: { name: string; color: string; iconKey?: string | null }[];
+  memberAvatars: { name: string; color: string; iconKey?: string | null; label?: string }[];
 }) {
   const path = usePathname();
   const base = `/groups/${group.id}`;

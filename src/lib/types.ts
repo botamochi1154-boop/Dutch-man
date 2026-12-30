@@ -18,6 +18,8 @@ export interface Profile {
   display_name: string;
   avatar_color: string;
   avatar_key?: string | null;
+  /** 表示用の頭文字（重なる人は2文字）。取得時に計算する */
+  avatar_label?: string;
 }
 export type PeopleMap = Record<string, Profile>;
 

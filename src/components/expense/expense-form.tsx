@@ -19,6 +19,8 @@ export interface FormMember {
   userId: string;
   name: string;
   color: string;
+  iconKey?: string | null;
+  label?: string;
 }
 
 export interface ExpenseInitial {
@@ -218,7 +220,7 @@ export function ExpenseForm({
                       active ? "border-brand-500 bg-brand-50 text-brand-800" : "border-line text-ink-soft hover:bg-canvas",
                     )}
                   >
-                    <Avatar name={m.name} color={m.color} size={26} />
+                    <Avatar name={m.name} color={m.color} iconKey={m.iconKey} label={m.label} size={26} />
                     {m.userId === meId ? "あなた" : m.name}
                     {active && <Check className="size-4 text-brand-600" strokeWidth={3} />}
                   </button>
@@ -306,7 +308,7 @@ export function ExpenseForm({
                   >
                     {on && <Check className="size-4" strokeWidth={3} />}
                   </button>
-                  <Avatar name={m.name} color={m.color} size={30} className={cn(!on && "opacity-40")} />
+                  <Avatar name={m.name} color={m.color} iconKey={m.iconKey} label={m.label} size={30} className={cn(!on && "opacity-40")} />
                   <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", on ? "text-ink" : "text-muted")}>
                     {m.userId === meId ? "あなた" : m.name}
                     {m.userId === paidBy && <span className="ml-1.5 text-[11px] font-semibold text-brand-700">支払者</span>}

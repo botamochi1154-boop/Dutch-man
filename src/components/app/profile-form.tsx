@@ -29,8 +29,18 @@ export function ProfileForm({ name, color, iconKey }: { name: string; color: str
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-ink">アイコン</p>
-        <div className="grid grid-cols-5 gap-2.5">
+        <p className="mb-1 text-sm font-semibold text-ink">アイコン</p>
+        <p className="mb-2.5 text-xs text-muted">頭文字のままか、記号を選べます。頭文字が同じ人がいるときは、自動で2文字になります。</p>
+        <div className="grid grid-cols-6 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setK("")}
+            aria-label="頭文字"
+            aria-pressed={k === ""}
+            className={cn("flex items-center justify-center rounded-full", k === "" && "ring-2 ring-offset-2 ring-ink/70")}
+          >
+            <Avatar name={n || "?"} color={c} size={44} />
+          </button>
           {AVATAR_PRESETS.map((p) => (
             <button
               key={p.key}
@@ -40,19 +50,14 @@ export function ProfileForm({ name, color, iconKey }: { name: string; color: str
               aria-pressed={k === p.key}
               className={cn("flex items-center justify-center rounded-full", k === p.key && "ring-2 ring-offset-2 ring-ink/70")}
             >
-              <Avatar name={n || "?"} color={c} iconKey={p.key} size={48} />
+              <Avatar name={n || "?"} color={c} iconKey={p.key} size={44} />
             </button>
           ))}
         </div>
-        {k && (
-          <button type="button" onClick={() => setK("")} className="mt-2 text-xs font-semibold text-brand-700 underline underline-offset-2">
-            頭文字の表示に戻す
-          </button>
-        )}
       </div>
 
       <div>
-        <p className="mb-2 text-sm font-semibold text-ink">頭文字の背景色</p>
+        <p className="mb-2 text-sm font-semibold text-ink">色</p>
         <div className="flex flex-wrap gap-2.5">
           {AVATAR_COLORS.map((col) => (
             <button

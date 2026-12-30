@@ -1,5 +1,15 @@
 import {
+  Anchor,
   BedDouble,
+  Cloud,
+  Coffee,
+  Compass,
+  Feather,
+  Leaf,
+  Moon,
+  Mountain,
+  Sun,
+  Waves,
   Beer,
   Briefcase,
   Ellipsis,
@@ -65,18 +75,21 @@ export const SPLIT_METHODS: Record<SplitMethod, { label: string; hint: string }>
   percent: { label: "割合", hint: "一人ずつ割合（%）を指定します" },
 };
 
-/** プロフィールアイコンのプリセット（public/avatars の画像。手描きのキャラクター） */
+/**
+ * プロフィールの記号（任意）。本人の色の丸に、アプリのアイコンと同じ線画で白く描く。
+ * キーは DB の profiles.avatar_key（p01〜p10）。何も選ばなければ頭文字。
+ */
 export const AVATAR_PRESETS = [
-  { key: "p01", src: "/avatars/p01.webp", label: "黒髪の青年" },
-  { key: "p02", src: "/avatars/p02.webp", label: "紫の髪の女性" },
-  { key: "p03", src: "/avatars/p03.webp", label: "ひげの男性" },
-  { key: "p04", src: "/avatars/p04.webp", label: "サングラスの男性" },
-  { key: "p05", src: "/avatars/p05.webp", label: "フードの人物" },
-  { key: "p06", src: "/avatars/p06.webp", label: "ゴーグルの女性" },
-  { key: "p07", src: "/avatars/p07.webp", label: "メガネの男性" },
-  { key: "p08", src: "/avatars/p08.webp", label: "オオカミ" },
-  { key: "p09", src: "/avatars/p09.webp", label: "パンダ" },
-  { key: "p10", src: "/avatars/p10.webp", label: "ネコ" },
+  { key: "p01", icon: Leaf, label: "葉" },
+  { key: "p02", icon: Mountain, label: "山" },
+  { key: "p03", icon: Waves, label: "波" },
+  { key: "p04", icon: Moon, label: "月" },
+  { key: "p05", icon: Sun, label: "太陽" },
+  { key: "p06", icon: Cloud, label: "雲" },
+  { key: "p07", icon: Feather, label: "羽" },
+  { key: "p08", icon: Coffee, label: "コーヒー" },
+  { key: "p09", icon: Compass, label: "コンパス" },
+  { key: "p10", icon: Anchor, label: "いかり" },
 ] as const;
 export type AvatarPresetKey = (typeof AVATAR_PRESETS)[number]["key"];
 export const AVATAR_PRESET_KEYS: readonly string[] = AVATAR_PRESETS.map((p) => p.key);

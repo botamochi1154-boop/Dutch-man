@@ -30,32 +30,21 @@ export function Avatar({
   className,
   ring,
   iconKey,
+  label,
 }: {
   name: string;
   color: string;
   size?: number;
   className?: string;
   ring?: boolean;
+  /** 選んだ記号（p01〜p10）。無ければ頭文字 */
   iconKey?: string | null;
+  /** 表示する頭文字（重なる人は2文字）。無ければ名前の1文字目 */
+  label?: string;
 }) {
   const preset = iconKey ? AVATAR_PRESETS.find((p) => p.key === iconKey) : undefined;
-  if (preset) {
-    return (
-      // eslint-disable-next-line @next/next/no-img-element -- 小さな固定サイズの静的画像のため next/image は使わない
-      <img
-        src={preset.src}
-        alt=""
-        aria-hidden
-        width={size}
-        height={size}
-        loading="lazy"
-        decoding="async"
-        draggable={false}
-        className={cn("inline-block shrink-0 rounded-full object-cover select-none", ring && "ring-2 ring-white", className)}
-        style={{ width: size, height: size }}
-      />
-    );
-  }
+  const text = label || initial(name);
+  const two = Array.from(text).length > 1;
   return (
     <span
       aria-hidden
@@ -64,20 +53,20 @@ export function Avatar({
         ring && "ring-2 ring-white",
         className,
       )}
-      style={{ width: size, height: size, backgroundColor: color, fontSize: Math.round(size * 0.42) }}
+      style={{ width: size, height: size, backgroundColor: color, fontSize: two ? Math.max(9, Math.round(size * 0.36)) : Math.round(size * 0.42), letterSpacing: two ? "-0.04em" : undefined }}
     >
-      {initial(name)}
+      {preset ? <preset.icon style={{ width: Math.round(size * 0.5), height: Math.round(size * 0.5) }} strokeWidth={1.9} /> : text}
     </span>
   );
 }
 
-export function AvatarStack({ people, max = 5, size = 28 }: { people: { name: string; color: string; iconKey?: string | null }[]; max?: number; size?: number }) {
+export function AvatarStack({ people, max = 5, size = 28 }: { people: { name: string; color: string; iconKey?: string | null; label?: string }[]; max?: number; size?: number }) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
   return (
     <div className="flex -space-x-2">
       {shown.map((p, i) => (
-        <Avatar key={i} name={p.name} color={p.color} iconKey={p.iconKey} size={size} ring />
+        <Avatar key={i} name={p.name} color={p.color} iconKey={p.iconKey} label={p.label} size={size} ring />
       ))}
       {rest > 0 && (
         <span

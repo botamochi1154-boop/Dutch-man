@@ -22,7 +22,7 @@ export default async function EditExpensePage({ params }: { params: Promise<{ gr
       userId: m.user_id,
       name: people[m.user_id]?.display_name ?? "退会したユーザー",
       color: people[m.user_id]?.avatar_color ?? "#9aa5a0",
-      iconKey: people[m.user_id]?.avatar_key,
+      iconKey: people[m.user_id]?.avatar_key, label: people[m.user_id]?.avatar_label,
     }));
 
   return (

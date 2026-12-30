@@ -18,7 +18,7 @@ export default async function NewExpensePage({ params }: { params: Promise<{ gro
           userId: m.user_id,
           name: people[m.user_id]?.display_name ?? "?",
           color: people[m.user_id]?.avatar_color ?? "#9aa5a0",
-          iconKey: people[m.user_id]?.avatar_key,
+          iconKey: people[m.user_id]?.avatar_key, label: people[m.user_id]?.avatar_label,
         }))}
       />
     </>

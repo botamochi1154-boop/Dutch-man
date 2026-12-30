@@ -73,7 +73,7 @@ export default async function GroupsPage() {
                     <AvatarStack
                       size={26}
                       max={4}
-                      people={ids.map((id) => ({ name: people[id]?.display_name ?? "?", color: people[id]?.avatar_color ?? "#9aa5a0", iconKey: people[id]?.avatar_key }))}
+                      people={ids.map((id) => ({ name: people[id]?.display_name ?? "?", color: people[id]?.avatar_color ?? "#9aa5a0", iconKey: people[id]?.avatar_key, label: people[id]?.avatar_label }))}
                     />
                   </div>
                   <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-canvas px-3 py-2.5">
