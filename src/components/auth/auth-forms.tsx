@@ -6,7 +6,7 @@ import { Eye, EyeOff, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Alert } from "@/components/ui/misc";
-import { requestPasswordReset, signIn, signUp, updatePassword } from "@/lib/actions/auth";
+import { requestPasswordReset, resetWithCode, signIn, signUp, updatePassword } from "@/lib/actions/auth";
 import type { FormState } from "@/lib/types";
 
 function PasswordInput({ name, autoComplete, id }: { name: string; autoComplete: string; id: string }) {
@@ -90,19 +90,60 @@ export function SignupForm({ next }: { next: string }) {
   );
 }
 
+/**
+ * パスワードを忘れたとき。
+ * メインは「グループのメンバーに6桁の再設定コードを出してもらう」方式（メールが届かなくても使える）。
+ * メールのリンクで再設定する方法は、届かないことがあるため下にたたんでおく。
+ */
 export function ForgotPasswordForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(requestPasswordReset, null);
+  const [state, action, pending] = useActionState<FormState, FormData>(resetWithCode, null);
+  const [mail, mailAction, mailPending] = useActionState<FormState, FormData>(requestPasswordReset, null);
   return (
-    <form action={action} className="space-y-4">
-      {state?.error && <Alert tone="danger">{state.error}</Alert>}
-      {state?.success && <Alert tone="success">{state.success}</Alert>}
-      <Field label="登録したメールアドレス" htmlFor="email">
-        <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required />
-      </Field>
-      <Button type="submit" size="lg" className="w-full" loading={pending}>
-        再設定メールを送る
-      </Button>
-    </form>
+    <div className="space-y-5">
+      <Alert tone="info">
+        同じグループのメンバーに、グループの「メンバー」画面から<b>6桁の再設定コード</b>を出してもらってください（30分有効）。
+      </Alert>
+      <form action={action} className="space-y-4">
+        {state?.error && <Alert tone="danger">{state.error}</Alert>}
+        <Field label="登録したメールアドレス" htmlFor="email">
+          <Input id="email" name="email" type="email" autoComplete="email" inputMode="email" required />
+        </Field>
+        <Field label="再設定コード（6桁）" htmlFor="code">
+          <Input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            className="text-center text-lg font-bold tracking-[0.4em]"
+            required
+          />
+        </Field>
+        <Field label="新しいパスワード" htmlFor="password" hint="8文字以上">
+          <PasswordInput id="password" name="password" autoComplete="new-password" />
+        </Field>
+        <Field label="新しいパスワード（確認）" htmlFor="confirm">
+          <PasswordInput id="confirm" name="confirm" autoComplete="new-password" />
+        </Field>
+        <Button type="submit" size="lg" className="w-full" loading={pending}>
+          パスワードを決め直す
+        </Button>
+      </form>
+      <details className="rounded-xl border border-line px-4 py-3 text-sm">
+        <summary className="cursor-pointer font-semibold text-ink-soft">メールで再設定する（届かないことがあります）</summary>
+        <form action={mailAction} className="mt-3 space-y-3">
+          {mail?.error && <Alert tone="danger">{mail.error}</Alert>}
+          {mail?.success && <Alert tone="success">{mail.success}</Alert>}
+          <Field label="登録したメールアドレス" htmlFor="mail-email">
+            <Input id="mail-email" name="email" type="email" autoComplete="email" inputMode="email" required />
+          </Field>
+          <Button type="submit" variant="outline" className="w-full" loading={mailPending}>
+            再設定メールを送る
+          </Button>
+        </form>
+      </details>
+    </div>
   );
 }
 

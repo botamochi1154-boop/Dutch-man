@@ -39,3 +39,9 @@ alter table public.profiles drop column if exists avatar_key;
 ## 記号アイコンをやめた（2026-12-30）
 - 葉・山などの記号アイコンの選択をやめ、頭文字と色だけに戻した。データ（profiles.avatar_key）はそのまま残し、表示では使わない
 - 戻す前の状態：`backup/pre-remove-marks`（e8db7e6）
+
+## 再設定コード・メールの変更・期限通知のテスト（2026-12-30）
+- メンバーが出す6桁の再設定コード、設定画面でのメールアドレスの変更を追加
+- データベース：`private.reset_codes` と関数 `issue_reset_code` / `consume_reset_code` を追加（既存のテーブルは変更なし）
+- Edge Function `account` を追加
+- 戻す前の状態：`backup/pre-reset-codes`（13088fc）。画面を戻すだけならこのブランチの内容に戻せばよい（追加した表と関数は残っていても害はない）

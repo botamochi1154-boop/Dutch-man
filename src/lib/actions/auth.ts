@@ -3,7 +3,8 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { authMessage } from "@/lib/errors";
+import { authMessage, toMessage } from "@/lib/errors";
+import { callAccountFunction } from "@/lib/account-fn";
 import { safeNext } from "@/lib/utils";
 import type { FormState } from "@/lib/types";
 
@@ -88,4 +89,25 @@ export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
   redirect("/login");
+}
+
+/**
+ * メンバーが出した6桁の再設定コードでパスワードを決め直す（メールは使わない）。
+ * 成功したらそのままログインしてホームへ。
+ */
+export async function resetWithCode(_prev: FormState, formData: FormData): Promise<FormState> {
+  const email = String(formData.get("email") ?? "").trim();
+  const code = String(formData.get("code") ?? "").replace(/\D/g, "");
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (!EMAIL_RE.test(email)) return { error: "メールアドレスの形式が正しくありません。" };
+  if (code.length !== 6) return { error: "6桁の再設定コードを入れてください。" };
+  if (password.length < 8) return { error: "パスワードは8文字以上にしてください。" };
+  if (password !== confirm) return { error: "確認用のパスワードが一致しません。" };
+  const err = await callAccountFunction({ action: "reset", email, code, password });
+  if (err) return { error: toMessage(err) };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: authMessage(error) };
+  redirect("/dashboard");
 }

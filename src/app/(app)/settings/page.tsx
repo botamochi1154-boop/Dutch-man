@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, KeyRound, LogOut, ShieldCheck } from "lucide-react";
 import { PageHeader } from "@/components/app/bits";
+import { EmailForm } from "@/components/app/email-form";
 import { ProfileForm } from "@/components/app/profile-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -24,15 +25,15 @@ export default async function SettingsPage() {
       <Card>
         <CardHeader title="アカウント" />
         <div className="mt-2 divide-y divide-line">
-          <div className="px-5 py-3.5">
-            <p className="text-xs text-muted">メールアドレス（他のメンバーには公開されません）</p>
-            <p className="mt-0.5 text-sm font-semibold text-ink">{profile.email}</p>
-          </div>
+          <EmailForm email={profile.email} />
           <Link href="/reset-password" className="flex items-center gap-3 px-5 py-3.5 hover:bg-canvas/70">
             <KeyRound className="size-5 text-muted" />
             <span className="flex-1 text-sm font-semibold text-ink">パスワードを変更</span>
             <ChevronRight className="size-4 text-line" />
           </Link>
+          <p className="px-5 py-3 text-[12px] leading-[1.7] text-muted">
+            パスワードを忘れたときは、同じグループのメンバーに「メンバー」画面から6桁の再設定コードを出してもらい、ログイン画面の「お忘れの方」から決め直せます。
+          </p>
           <form action={signOut} className="px-5 py-3.5">
             <Button type="submit" variant="danger-ghost" size="sm" className="-ml-3">
               <LogOut /> ログアウト

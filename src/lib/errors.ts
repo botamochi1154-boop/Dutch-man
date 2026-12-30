@@ -30,6 +30,17 @@ const MESSAGES: Record<string, string> = {
   GROUP_FULL: "グループの人数が上限（50人）に達しています。",
   TOO_MANY_INVITATIONS: "有効な招待リンクが多すぎます。不要なリンクを無効化してください。",
   TOO_MANY_GROUPS: "参加できるグループ数の上限に達しています。",
+  // パスワードの再設定・メールアドレスの変更（Edge Function「account」）
+  INVALID_RESET_CODE: "再設定コードが違うか、期限（30分）が切れています。メンバーにもう一度出してもらってください。",
+  SELF_RESET: "自分の再設定コードは出せません。グループのほかのメンバーに出してもらってください。",
+  NOT_GROUP_MEMBER: "同じグループのメンバーにだけ出せます。",
+  WRONG_PASSWORD: "いまのパスワードが違います。",
+  EMAIL_TAKEN: "このメールアドレスはすでにほかのアカウントで使われています。",
+  SAME_EMAIL: "いまと同じメールアドレスです。",
+  INVALID_EMAIL: "メールアドレスの形式が正しくありません。",
+  WEAK_PASSWORD: "パスワードは8文字以上にしてください。",
+  NETWORK_ERROR: "通信エラーが発生しました。電波の良い場所でもう一度お試しください。",
+  SERVER_ERROR: "エラーが発生しました。時間をおいてもう一度お試しください。",
 };
 
 export function errorCode(error: unknown): string {

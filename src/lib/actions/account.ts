@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { toMessage } from "@/lib/errors";
+import { callAccountFunction } from "@/lib/account-fn";
 import { AVATAR_COLORS } from "@/lib/constants";
 import type { ActionResult, FormState } from "@/lib/types";
 
@@ -31,4 +32,32 @@ export async function markAllNotificationsRead(): Promise<ActionResult> {
   if (error) return { ok: false, error: toMessage(error) };
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/** 同じグループのメンバーに、6桁の再設定コードを出す（30分有効）。コードは本人に口頭などで伝えてもらう */
+export async function issueResetCode(userId: string): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("issue_reset_code", { p_user_id: userId });
+  if (error) return { ok: false, error: toMessage(error) };
+  return { ok: true, code: String(data) };
+}
+
+/**
+ * メールアドレスを変える。確認メールは届かないため、いまのパスワードを入れ直してもらい、サーバーの関数で変える。
+ */
+export async function changeEmail(_prev: FormState, formData: FormData): Promise<FormState> {
+  const newEmail = String(formData.get("new_email") ?? "").trim();
+  const password = String(formData.get("password") ?? "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) return { error: "メールアドレスの形式が正しくありません。" };
+  if (!password) return { error: "いまのパスワードを入れてください。" };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) return { error: toMessage("NOT_AUTHENTICATED") };
+  const err = await callAccountFunction({ action: "change_email", new_email: newEmail, password }, token);
+  if (err) return { error: toMessage(err) };
+  // 新しいメールアドレスでログインし直す（画面の表示も新しいアドレスになる）
+  await supabase.auth.signInWithPassword({ email: newEmail, password });
+  revalidatePath("/settings");
+  return { success: `メールアドレスを ${newEmail.toLowerCase()} に変えました。次からはこのアドレスでログインしてください。` };
 }

@@ -8,7 +8,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="パスワードの再設定"
-      description="登録したメールアドレスに、再設定用のリンクをお送りします。"
+      description="グループのメンバーが出した再設定コードで、新しいパスワードを決められます。"
       footer={
         <Link href="/login" className="font-bold text-brand-700 hover:underline">
           ログインに戻る

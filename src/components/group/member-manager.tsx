@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Crown, LogOut, ShieldCheck, Trash2, UserMinus } from "lucide-react";
+import { Crown, KeyRound, LogOut, ShieldCheck, Trash2, UserMinus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Dialog } from "@/components/ui/dialog";
 import { Avatar, Badge } from "@/components/ui/misc";
 import { useToast } from "@/components/ui/toast";
 import { decideJoinRequest, deleteGroup, removeMember, setMemberRole } from "@/lib/actions/groups";
+import { issueResetCode } from "@/lib/actions/account";
 import { ROLE_LABELS } from "@/lib/constants";
 import { formatDateTime } from "@/lib/dates";
 import type { ActionResult, JoinRequest, Member, PeopleMap, Role } from "@/lib/types";
@@ -38,6 +39,8 @@ export function MemberManager({
   const router = useRouter();
   const toast = useToast();
   const [busy, setBusy] = useState<string | null>(null);
+  // パスワードを忘れたメンバーに出した6桁のコード（この画面で1回だけ見せる）
+  const [resetCode, setResetCode] = useState<{ name: string; code: string } | null>(null);
   const [, start] = useTransition();
   const [confirm, setConfirm] = useState<null | { kind: "remove" | "leave" | "delete"; userId?: string }>(null);
   const isAdmin = myRole === "owner" || myRole === "admin";
@@ -96,7 +99,7 @@ export function MemberManager({
             const bal = balances[m.user_id] ?? 0;
             const canRemove = !me && isAdmin && m.role !== "owner" && !(m.role === "admin" && myRole !== "owner");
             return (
-              <li key={m.id} className="flex items-center gap-3 px-5 py-3">
+              <li key={m.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 py-3">
                 {me ? (
                   <Link href="/settings" className="shrink-0" aria-label="自分のプロフィールを編集">
                     <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={38} />
@@ -104,7 +107,7 @@ export function MemberManager({
                 ) : (
                   <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={38} />
                 )}
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[8.5rem] flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
                     {me ? (
                       <Link href="/settings" className="truncate hover:text-brand-700">
@@ -125,7 +128,9 @@ export function MemberManager({
                     )}
                   </p>
                 </div>
-                {m.role !== "member" && <Badge tone={m.role === "owner" ? "warn" : "brand"}>{ROLE_LABELS[m.role]}</Badge>}
+                {/* 役割と操作ボタン。狭い画面では名前の下に回す（名前が潰れないように） */}
+                <div className="ml-auto flex shrink-0 items-center gap-0.5">
+                {m.role !== "member" && <Badge tone={m.role === "owner" ? "warn" : "brand"} className="mr-1">{ROLE_LABELS[m.role]}</Badge>}
                 {myRole === "owner" && !me && m.role !== "owner" && (
                   <Button
                     size="sm"
@@ -139,6 +144,25 @@ export function MemberManager({
                     <ShieldCheck />
                   </Button>
                 )}
+                {!me && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 px-2"
+                    title="パスワードの再設定コードを出す"
+                    aria-label={`${p?.display_name ?? ""}さんのパスワードの再設定コードを出す`}
+                    loading={busy === `reset-${m.user_id}`}
+                    onClick={async () => {
+                      setBusy(`reset-${m.user_id}`);
+                      const r = await issueResetCode(m.user_id);
+                      setBusy(null);
+                      if (r.ok) setResetCode({ name: p?.display_name ?? "", code: r.code });
+                      else toast.error(r.error);
+                    }}
+                  >
+                    <KeyRound />
+                  </Button>
+                )}
                 {canRemove && (
                   <Button
                     size="sm"
@@ -150,6 +174,7 @@ export function MemberManager({
                     <UserMinus />
                   </Button>
                 )}
+                </div>
               </li>
             );
           })}
@@ -175,6 +200,18 @@ export function MemberManager({
         </p>
       </Card>
 
+      <Dialog
+        open={!!resetCode}
+        onClose={() => setResetCode(null)}
+        title={`${resetCode?.name ?? ""}さんの再設定コード`}
+        description="パスワードを忘れたときのためのコードです。本人に直接伝えてください。"
+        footer={<Button onClick={() => setResetCode(null)}>閉じる</Button>}
+      >
+        <p className="rounded-2xl bg-brand-50 py-5 text-center text-[32px] font-extrabold tracking-[0.3em] text-ink tabular-nums">{resetCode?.code}</p>
+        <p className="mt-3 text-[12.5px] leading-[1.7] text-muted">
+          本人がログイン画面のパスワード欄の「お忘れの方」から、このコードと新しいパスワードを入れます。30分有効で、1回使うと無効になります。メールは使いません。
+        </p>
+      </Dialog>
       <Dialog
         open={!!confirm}
         onClose={() => setConfirm(null)}

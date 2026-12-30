@@ -12,3 +12,6 @@ next-env.d.ts
 cloudflare-env.d.ts
 .DS_Store
 preview/out
+
+# 画面の確認用（コミットしない）
+.preview/
