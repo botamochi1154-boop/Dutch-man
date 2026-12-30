@@ -35,3 +35,7 @@ git push origin main                              # Cloudflare が自動で再�
 ```sql
 alter table public.profiles drop column if exists avatar_key;
 ```
+
+## 記号アイコンをやめた（2026-12-30）
+- 葉・山などの記号アイコンの選択をやめ、頭文字と色だけに戻した。データ（profiles.avatar_key）はそのまま残し、表示では使わない
+- 戻す前の状態：`backup/pre-remove-marks`（e8db7e6）

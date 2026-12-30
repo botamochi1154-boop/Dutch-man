@@ -1,6 +1,5 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
-import { AVATAR_PRESETS } from "@/lib/constants";
 import { cn, initial } from "@/lib/utils";
 
 export function Badge({
@@ -29,7 +28,6 @@ export function Avatar({
   size = 36,
   className,
   ring,
-  iconKey,
   label,
 }: {
   name: string;
@@ -37,12 +35,11 @@ export function Avatar({
   size?: number;
   className?: string;
   ring?: boolean;
-  /** 選んだ記号（p01〜p10）。無ければ頭文字 */
+  /** 以前の記号アイコン（p01〜p10）。今は使わず、常に頭文字で表示する */
   iconKey?: string | null;
   /** 表示する頭文字（重なる人は2文字）。無ければ名前の1文字目 */
   label?: string;
 }) {
-  const preset = iconKey ? AVATAR_PRESETS.find((p) => p.key === iconKey) : undefined;
   const text = label || initial(name);
   const two = Array.from(text).length > 1;
   return (
@@ -55,7 +52,7 @@ export function Avatar({
       )}
       style={{ width: size, height: size, backgroundColor: color, fontSize: two ? Math.max(9, Math.round(size * 0.36)) : Math.round(size * 0.42), letterSpacing: two ? "-0.04em" : undefined }}
     >
-      {preset ? <preset.icon style={{ width: Math.round(size * 0.5), height: Math.round(size * 0.5) }} strokeWidth={1.9} /> : text}
+      {text}
     </span>
   );
 }
