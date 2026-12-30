@@ -65,6 +65,22 @@ export const SPLIT_METHODS: Record<SplitMethod, { label: string; hint: string }>
   percent: { label: "割合", hint: "一人ずつ割合（%）を指定します" },
 };
 
+/** プロフィールアイコンのプリセット（public/avatars の画像。手描きのキャラクター） */
+export const AVATAR_PRESETS = [
+  { key: "p01", src: "/avatars/p01.webp", label: "黒髪の青年" },
+  { key: "p02", src: "/avatars/p02.webp", label: "紫の髪の女性" },
+  { key: "p03", src: "/avatars/p03.webp", label: "ひげの男性" },
+  { key: "p04", src: "/avatars/p04.webp", label: "サングラスの男性" },
+  { key: "p05", src: "/avatars/p05.webp", label: "フードの人物" },
+  { key: "p06", src: "/avatars/p06.webp", label: "ゴーグルの女性" },
+  { key: "p07", src: "/avatars/p07.webp", label: "メガネの男性" },
+  { key: "p08", src: "/avatars/p08.webp", label: "オオカミ" },
+  { key: "p09", src: "/avatars/p09.webp", label: "パンダ" },
+  { key: "p10", src: "/avatars/p10.webp", label: "ネコ" },
+] as const;
+export type AvatarPresetKey = (typeof AVATAR_PRESETS)[number]["key"];
+export const AVATAR_PRESET_KEYS: readonly string[] = AVATAR_PRESETS.map((p) => p.key);
+
 export const AVATAR_COLORS = ["#1F7A55", "#2563EB", "#D97706", "#DB2777", "#7C3AED", "#0D9488", "#DC2626", "#475569"];
 
 /** グラフの系列色（validate_palette.js で検証済みのペア） */

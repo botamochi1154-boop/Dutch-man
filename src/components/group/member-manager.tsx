@@ -68,7 +68,7 @@ export function MemberManager({
               const p = requesterNames[r.user_id];
               return (
                 <li key={r.id} className="flex items-center gap-3 px-5 py-3">
-                  <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} size={36} />
+                  <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} size={36} />
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-ink">{p?.display_name ?? "申請者"}</p>
                     <p className="text-[11px] text-muted">{formatDateTime(r.created_at)} に申請</p>
@@ -96,7 +96,7 @@ export function MemberManager({
             const canRemove = !me && isAdmin && m.role !== "owner" && !(m.role === "admin" && myRole !== "owner");
             return (
               <li key={m.id} className="flex items-center gap-3 px-5 py-3">
-                <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} size={38} />
+                <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} size={38} />
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
                     {p?.display_name ?? "?"}

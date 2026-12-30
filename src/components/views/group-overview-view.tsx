@@ -90,7 +90,7 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
               return (
                 <li key={id}>
                   <div className="flex items-center gap-3">
-                    <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} size={32} />
+                    <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} size={32} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
                         <p className="truncate text-sm font-semibold text-ink">
@@ -134,9 +134,9 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
                   const mine = t.from === meId || t.to === meId;
                   return (
                     <li key={`${t.from}-${t.to}`} className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5", mine ? "bg-brand-50" : "bg-canvas")}>
-                      <Avatar name={f?.display_name ?? "?"} color={f?.avatar_color ?? "#9aa5a0"} size={26} />
+                      <Avatar name={f?.display_name ?? "?"} color={f?.avatar_color ?? "#9aa5a0"} iconKey={f?.avatar_key} size={26} />
                       <ArrowRight className="size-3.5 text-muted" />
-                      <Avatar name={to?.display_name ?? "?"} color={to?.avatar_color ?? "#9aa5a0"} size={26} />
+                      <Avatar name={to?.display_name ?? "?"} color={to?.avatar_color ?? "#9aa5a0"} iconKey={to?.avatar_key} size={26} />
                       <p className="min-w-0 flex-1 truncate text-[13px] text-ink-soft">
                         {f?.display_name} → {to?.display_name}
                       </p>

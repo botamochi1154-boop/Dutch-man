@@ -28,6 +28,22 @@ function must<T>(res: Res<T>, fallback: T): T {
   return (res.data ?? fallback) as T;
 }
 
+/**
+ * profiles の取得。avatar_key 列がまだ無い（または取り消した）データベースでも画面が止まらないよう、
+ * 列が無いエラー（42703）のときは従来の列だけで取り直す。
+ */
+const PROFILE_COLS = "id, display_name, avatar_color, avatar_key";
+const PROFILE_COLS_LEGACY = "id, display_name, avatar_color";
+type ProfileSelect = ReturnType<ReturnType<ServerSupabase["from"]>["select"]>;
+async function selectProfiles<T>(
+  db: ServerSupabase,
+  build: (q: ProfileSelect) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>,
+): Promise<Res<T>> {
+  let res = await build(db.from("profiles").select(PROFILE_COLS));
+  if (res.error?.code === "42703") res = await build(db.from("profiles").select(PROFILE_COLS_LEGACY));
+  return res as Res<T>;
+}
+
 export const getSession = cache(async () => {
   const supabase = await createClient();
   const {
@@ -44,19 +60,20 @@ export async function requireUser() {
 
 export const getMyProfile = cache(async (): Promise<Profile & { email: string }> => {
   const { supabase, user } = await requireUser();
-  const res = await supabase.from("profiles").select("id, display_name, avatar_color").eq("id", user.id).maybeSingle();
+  const res = await selectProfiles<Profile | null>(supabase, (q) => q.eq("id", user.id).maybeSingle());
   const p = must<Profile | null>(res, null);
   return {
     id: user.id,
     display_name: p?.display_name ?? user.email?.split("@")[0] ?? "ユーザー",
     avatar_color: p?.avatar_color ?? "#1F7A55",
+    avatar_key: p?.avatar_key ?? null,
     email: user.email ?? "",
   };
 });
 
 /** 自分と、同じグループのメンバーのプロフィール（RLS で他人は返らない） */
 export async function getPeople(db: ServerSupabase): Promise<PeopleMap> {
-  const rows = must<Profile[]>(await db.from("profiles").select("id, display_name, avatar_color"), []);
+  const rows = must<Profile[]>(await selectProfiles<Profile[]>(db, (q) => q), []);
   return Object.fromEntries(rows.map((p) => [p.id, p]));
 }
 
@@ -180,7 +197,7 @@ export async function getJoinRequests(db: ServerSupabase, groupId: string): Prom
 /** 承認待ちの申請者名は profiles の RLS では見えないため、申請情報から表示用に補う */
 export async function getRequesterNames(db: ServerSupabase, userIds: string[]): Promise<PeopleMap> {
   if (!userIds.length) return {};
-  const rows = must<Profile[]>(await db.from("profiles").select("id, display_name, avatar_color").in("id", userIds), []);
+  const rows = must<Profile[]>(await selectProfiles<Profile[]>(db, (q) => q.in("id", userIds)), []);
   return Object.fromEntries(rows.map((p) => [p.id, p]));
 }
 

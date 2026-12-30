@@ -128,7 +128,7 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
           <ul className="divide-y divide-line">
             {myPays.map((t) => (
               <li key={`p-${t.to}`} className="flex items-center gap-3 px-5 py-3.5">
-                <Avatar name={person(t.to).display_name} color={person(t.to).avatar_color} size={38} />
+                <Avatar name={person(t.to).display_name} color={person(t.to).avatar_color} iconKey={person(t.to).avatar_key} size={38} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{name(t.to)}さんに支払う</p>
                   <Amount value={t.amount} className="text-[15px]" />
@@ -140,7 +140,7 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
             ))}
             {myReceives.map((t) => (
               <li key={`r-${t.from}`} className="flex items-center gap-3 px-5 py-3.5">
-                <Avatar name={person(t.from).display_name} color={person(t.from).avatar_color} size={38} />
+                <Avatar name={person(t.from).display_name} color={person(t.from).avatar_color} iconKey={person(t.from).avatar_key} size={38} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{name(t.from)}さんから受け取る</p>
                   <Amount value={t.amount} tone="plus" className="text-[15px]" />
@@ -272,7 +272,7 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
                     <tr key={b.user_id}>
                       <td className="px-3 py-2.5">
                         <span className="flex items-center gap-2">
-                          <Avatar name={person(b.user_id).display_name} color={person(b.user_id).avatar_color} size={24} />
+                          <Avatar name={person(b.user_id).display_name} color={person(b.user_id).avatar_color} iconKey={person(b.user_id).avatar_key} size={24} />
                           <span className="truncate font-semibold text-ink">{name(b.user_id)}</span>
                         </span>
                       </td>
@@ -369,9 +369,9 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
         {draft && (
           <div className="space-y-4">
             <div className="flex items-center justify-center gap-3 rounded-2xl bg-canvas py-4">
-              <Avatar name={person(draft.from).display_name} color={person(draft.from).avatar_color} size={40} />
+              <Avatar name={person(draft.from).display_name} color={person(draft.from).avatar_color} iconKey={person(draft.from).avatar_key} size={40} />
               <ArrowRight className="size-5 text-muted" />
-              <Avatar name={person(draft.to).display_name} color={person(draft.to).avatar_color} size={40} />
+              <Avatar name={person(draft.to).display_name} color={person(draft.to).avatar_color} iconKey={person(draft.to).avatar_key} size={40} />
             </div>
             <Field label="金額" htmlFor="settle-amount" hint={`一部だけの支払いも記録できます（最大 ${formatYen(draft.max)}）`}>
               <div className="relative">
@@ -428,16 +428,16 @@ function PairAvatars({
   to,
   small,
 }: {
-  from: { display_name: string; avatar_color: string };
-  to: { display_name: string; avatar_color: string };
+  from: { display_name: string; avatar_color: string; avatar_key?: string | null };
+  to: { display_name: string; avatar_color: string; avatar_key?: string | null };
   small?: boolean;
 }) {
   const s = small ? 24 : 30;
   return (
     <span className="flex shrink-0 items-center gap-1">
-      <Avatar name={from.display_name} color={from.avatar_color} size={s} />
+      <Avatar name={from.display_name} color={from.avatar_color} iconKey={from.avatar_key} size={s} />
       <ArrowRight className="size-3.5 text-muted" />
-      <Avatar name={to.display_name} color={to.avatar_color} size={s} />
+      <Avatar name={to.display_name} color={to.avatar_color} iconKey={to.avatar_key} size={s} />
     </span>
   );
 }
