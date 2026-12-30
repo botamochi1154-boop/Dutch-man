@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CalendarDays, History, StickyNote, Wallet } from "lucide-react";
 import { Amount, CategoryBadge } from "@/components/app/bits";
 import { ExpenseActions } from "@/components/expense/expense-actions";
@@ -24,6 +25,7 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
     getActivity(supabase, { entityId: expenseId, limit: 50 }),
   ]);
   const settled = await hasConfirmedSettlementAfter(supabase, groupId, expense.created_at);
+  const personHref = (id: string) => (id === user.id ? "/settings" : `/groups/${groupId}/members`);
   const name = (id: string | null) => (id ? (id === user.id ? "あなた" : (people[id]?.display_name ?? "退会したユーザー")) : "—");
   const payer = people[expense.paid_by];
   const canEdit = !expense.deleted_at && (isAdmin || expense.created_by === user.id || expense.paid_by === user.id);
@@ -39,9 +41,13 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
 
       <Card className="p-5 sm:p-6">
         <div className="flex items-start gap-3.5">
-          <CategoryBadge category={expense.category} size={48} />
+          <Link href={`/groups/${groupId}/expenses?c=${expense.category}`} aria-label={`${CATEGORIES[expense.category].label}の支出を見る`}>
+            <CategoryBadge category={expense.category} size={48} />
+          </Link>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-muted">{CATEGORIES[expense.category].label}</p>
+            <Link href={`/groups/${groupId}/expenses?c=${expense.category}`} className="text-xs font-semibold text-muted hover:text-brand-700">
+              {CATEGORIES[expense.category].label}
+            </Link>
             <h1 className="mt-0.5 text-xl font-extrabold tracking-tight text-ink">{expense.title}</h1>
           </div>
         </div>
@@ -50,9 +56,11 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
           <div className="flex items-center gap-2 text-ink-soft">
             <Wallet className="size-4 text-muted" />
             <dt className="sr-only">支払った人</dt>
-            <dd className="flex items-center gap-1.5">
-              <Avatar name={payer?.display_name ?? "?"} color={payer?.avatar_color ?? "#9aa5a0"} iconKey={payer?.avatar_key} label={payer?.avatar_label} size={20} />
-              <span className="font-semibold text-ink">{name(expense.paid_by)}</span>が支払い
+            <dd>
+              <Link href={personHref(expense.paid_by)} className="flex items-center gap-1.5 hover:opacity-80">
+                <Avatar name={payer?.display_name ?? "?"} color={payer?.avatar_color ?? "#9aa5a0"} iconKey={payer?.avatar_key} label={payer?.avatar_label} size={20} />
+                <span className="font-semibold text-ink">{name(expense.paid_by)}</span>が支払い
+              </Link>
             </dd>
           </div>
           <div className="flex items-center gap-2 text-ink-soft">
@@ -86,7 +94,8 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
             const p = people[s.user_id];
             const isPayer = s.user_id === expense.paid_by;
             return (
-              <li key={s.id} className="flex items-center gap-3 py-3">
+              <li key={s.id}>
+                <Link href={personHref(s.user_id)} className="flex items-center gap-3 py-3 hover:opacity-80">
                 <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={32} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{name(s.user_id)}</p>
@@ -100,6 +109,7 @@ export default async function ExpenseDetailPage({ params }: { params: Promise<{ 
                   </p>
                 </div>
                 <span className="num text-[15px] font-bold text-ink">{formatYen(s.share_amount)}</span>
+                </Link>
               </li>
             );
           })}

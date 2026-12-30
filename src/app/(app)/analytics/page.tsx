@@ -40,10 +40,17 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
   const monthly = months.map((m) => ({ key: m, label: formatMonth(m), total: get(a.monthly_total, m), mine: get(a.monthly_mine, m) }));
 
   const catSource = view === "mine" ? a.category_mine : a.category_total;
-  const categoryData = CATEGORY_KEYS.map((k) => ({ key: k, label: CATEGORIES[k].label, value: get(catSource, k), color: CATEGORIES[k].color }));
+  const categoryData = CATEGORY_KEYS.map((k) => ({
+    key: k,
+    label: CATEGORIES[k].label,
+    value: get(catSource, k),
+    color: CATEGORIES[k].color,
+    // グループを選んでいるときは、そのカテゴリの支出一覧へ飛べる
+    href: groupId ? `/groups/${groupId}/expenses?c=${k}` : undefined,
+  }));
 
   const groupData = overview
-    .map((g) => ({ name: g.name.length > 8 ? `${g.name.slice(0, 8)}…` : g.name, value: get(a.group_total, g.group_id) }))
+    .map((g) => ({ name: g.name.length > 8 ? `${g.name.slice(0, 8)}…` : g.name, value: get(a.group_total, g.group_id), href: `/groups/${g.group_id}` }))
     .filter((g) => g.value > 0)
     .sort((x, y) => y.value - x.value);
 
@@ -74,7 +81,16 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
       {overview.length === 0 ? (
         <Card>
-          <EmptyState icon={<ChartPie />} title="まだデータがありません" description="グループに参加して支出を登録すると、ここにグラフが表示されます。" />
+          <EmptyState
+            icon={<ChartPie />}
+            title="まだデータがありません"
+            description="グループに参加して支出を登録すると、ここにグラフが表示されます。"
+            action={
+              <Link href="/groups/new" className="inline-flex h-9 items-center rounded-xl bg-brand-600 px-3 text-[13px] font-semibold text-white">
+                グループを作る
+              </Link>
+            }
+          />
         </Card>
       ) : (
         <>

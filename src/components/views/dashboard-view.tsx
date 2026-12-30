@@ -33,7 +33,19 @@ export function DashboardView({ me, overview, summary, people, expenses, myShare
       <PageHeader title={`${me.display_name}さんのお金`} description="参加中のすべてのグループの精算状況" />
 
       {summary.pendingToConfirm > 0 && (
-        <Alert tone="info" className="mb-3" title={`受け取りの確認待ちが ${summary.pendingToConfirm} 件あります`}>
+        <Alert
+          tone="info"
+          className="mb-3"
+          title={`受け取りの確認待ちが ${summary.pendingToConfirm} 件あります`}
+          action={(() => {
+            const gs = overview.filter((g) => g.pending_to_confirm > 0);
+            return (
+              <Link href={gs.length === 1 ? `/groups/${gs[0].group_id}/settle` : "/groups"} className={buttonVariants({ size: "sm", variant: "outline" })}>
+                確認する
+              </Link>
+            );
+          })()}
+        >
           メンバーから「支払いました」と申告がありました。受け取ったら確認してください。
         </Alert>
       )}
@@ -54,9 +66,9 @@ export function DashboardView({ me, overview, summary, people, expenses, myShare
       ))}
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <Card className="relative overflow-hidden p-5 sm:p-6 lg:col-span-2">
+        <Card className="relative overflow-hidden p-5 transition hover:shadow-md sm:p-6 lg:col-span-2">
           <div className="absolute -right-10 -top-16 size-48 rounded-full bg-brand-50" aria-hidden />
-          <div className="relative">
+          <a href="#my-settlements" className="relative block" aria-label="あなたの精算を見る">
             <p className="text-[13px] font-semibold text-muted">精算後の差し引き</p>
             <p className="mt-1.5 text-[34px] leading-none sm:text-[40px]">
               <Amount value={summary.net} sign tone={summary.net === 0 ? "neutral" : "auto"} className="font-extrabold tracking-tight" />
@@ -85,27 +97,35 @@ export function DashboardView({ me, overview, summary, people, expenses, myShare
                 </>
               )}
             </div>
-          </div>
+          </a>
         </Card>
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
-          <Card className="p-4 sm:p-5">
-            <p className="text-xs font-semibold text-muted">立て替えた金額</p>
-            <Amount value={summary.advanced} className="mt-1 block text-xl" />
-            <p className="mt-1 text-[11px] leading-snug text-muted">他の人の分として支払った合計</p>
-          </Card>
-          <Card className="p-4 sm:p-5">
-            <p className="text-xs font-semibold text-muted">未精算</p>
-            <p className="mt-1 text-xl font-bold text-ink">
-              <span className="num">{summary.unsettledCount}</span>
-              <span className="ml-0.5 text-sm">件</span>
-            </p>
-            <p className="mt-1 text-[11px] leading-snug text-muted">支払い・受け取り・確認待ち</p>
-          </Card>
+          <Link href="/analytics" className="block">
+            <Card className="h-full p-4 transition hover:shadow-md sm:p-5">
+              <p className="flex items-center justify-between text-xs font-semibold text-muted">
+                立て替えた金額 <ChevronRight className="size-3.5 text-line" />
+              </p>
+              <Amount value={summary.advanced} className="mt-1 block text-xl" />
+              <p className="mt-1 text-[11px] leading-snug text-muted">他の人の分として支払った合計</p>
+            </Card>
+          </Link>
+          <a href="#my-settlements" className="block">
+            <Card className="h-full p-4 transition hover:shadow-md sm:p-5">
+              <p className="flex items-center justify-between text-xs font-semibold text-muted">
+                未精算 <ChevronRight className="size-3.5 text-line" />
+              </p>
+              <p className="mt-1 text-xl font-bold text-ink">
+                <span className="num">{summary.unsettledCount}</span>
+                <span className="ml-0.5 text-sm">件</span>
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-muted">支払い・受け取り・確認待ち</p>
+            </Card>
+          </a>
         </div>
       </section>
 
-      <SectionTitle>あなたの精算</SectionTitle>
+      <SectionTitle id="my-settlements">あなたの精算</SectionTitle>
       <Card>
         {summary.transfers.length === 0 ? (
           <div className="flex items-center gap-3 px-5 py-5">
@@ -198,12 +218,36 @@ export function DashboardView({ me, overview, summary, people, expenses, myShare
 
       <div className="mt-7 grid grid-cols-1 gap-4 lg:grid-cols-2 [&>*]:min-w-0">
         <Card className="overflow-hidden">
-          <CardHeader title="最近の支出" description="あなたの負担額つき" />
+          <CardHeader
+            title="最近の支出"
+            description="あなたの負担額つき"
+            action={
+              overview.length > 0 && (
+                <Link
+                  href={overview.length === 1 ? `/groups/${overview[0].group_id}/expenses` : "/groups"}
+                  className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-brand-700"
+                >
+                  すべて <ChevronRight className="size-3.5" />
+                </Link>
+              )
+            }
+          />
           <div className="mt-2">
             {overview.length === 0 ? (
               <EmptyState icon={<Inbox />} title="まだ支出がありません" />
             ) : (
-              <ExpenseList expenses={expenses} people={people} meId={me.id} myShares={myShares} groupNames={groupNames} />
+              <ExpenseList
+                expenses={expenses}
+                people={people}
+                meId={me.id}
+                myShares={myShares}
+                groupNames={groupNames}
+                emptyAction={
+                  <Link href="/expenses/new" className={buttonVariants({ size: "sm" })}>
+                    <Plus /> 支出を追加
+                  </Link>
+                }
+              />
             )}
           </div>
         </Card>

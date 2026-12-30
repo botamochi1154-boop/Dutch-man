@@ -107,9 +107,9 @@ export function PageHeader({
   );
 }
 
-export function SectionTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
+export function SectionTitle({ children, action, id }: { children: ReactNode; action?: ReactNode; id?: string }) {
   return (
-    <div className="mb-2.5 mt-7 flex items-center justify-between px-1 first:mt-0">
+    <div id={id} className="mb-2.5 mt-7 flex scroll-mt-20 items-center justify-between px-1 first:mt-0">
       <h2 className="text-[13px] font-bold tracking-wide text-ink-soft">{children}</h2>
       {action}
     </div>

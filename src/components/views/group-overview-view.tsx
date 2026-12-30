@@ -44,12 +44,15 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
-        <Card className="p-4 sm:p-5">
+        <Link href={`${base}/expenses`} className="block">
+        <Card className="h-full p-4 transition hover:shadow-md sm:p-5">
           <p className="text-xs font-semibold text-muted">総支出</p>
           <Amount value={summary.totalSpent} className="mt-1 block text-[22px]" />
           <p className="mt-0.5 text-[11px] text-muted">{expenses.length ? `${members.filter((m) => !m.left_at).length}人で利用` : "支出はまだありません"}</p>
         </Card>
-        <Card className="p-4 sm:p-5">
+        </Link>
+        <Link href={`${base}/settle`} className="block">
+        <Card className="h-full p-4 transition hover:shadow-md sm:p-5">
           <p className="text-xs font-semibold text-muted">未精算の金額</p>
           <Amount value={summary.outstanding} tone={summary.outstanding ? "neutral" : "muted"} className="mt-1 block text-[22px]" />
           <p className="mt-0.5 text-[11px] text-muted">
@@ -57,7 +60,9 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
             {summary.pending.length > 0 && `・確認待ち ${summary.pending.length}件`}
           </p>
         </Card>
-        <Card className={cn("col-span-2 p-4 sm:p-5 lg:col-span-1", myBal < 0 && "border-[#f1d0cc]", myBal > 0 && "border-brand-200")}>
+        </Link>
+        <Link href={`${base}/settle`} className="col-span-2 block lg:col-span-1">
+        <Card className={cn("h-full p-4 transition hover:shadow-md sm:p-5", myBal < 0 && "border-[#f1d0cc]", myBal > 0 && "border-brand-200")}>
           <p className="text-xs font-semibold text-muted">
             あなたは{myBal > 0 ? "受け取る" : myBal < 0 ? "支払う" : "精算済み"}
           </p>
@@ -76,6 +81,7 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
             <p className="mt-0.5 text-[11px] text-muted">精算期限は未設定</p>
           )}
         </Card>
+        </Link>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-5 [&>*]:min-w-0">
@@ -89,7 +95,11 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
               const bal = b?.effective_balance ?? 0;
               return (
                 <li key={id}>
-                  <div className="flex items-center gap-3">
+                  <Link
+                    href={id === meId ? "/settings" : `${base}/members`}
+                    className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-1 hover:bg-canvas/70"
+                    aria-label={id === meId ? "自分のプロフィール" : `${p?.display_name ?? "メンバー"}をメンバー一覧で見る`}
+                  >
                     <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={32} />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-baseline justify-between gap-2">
@@ -104,7 +114,7 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
                         <Bar value={share} max={maxPaid} className="bg-[#c9d3ce]" label={`負担 ${formatYen(share)}`} />
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 </li>
               );
             })}
@@ -133,7 +143,8 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
                   const to = people[t.to];
                   const mine = t.from === meId || t.to === meId;
                   return (
-                    <li key={`${t.from}-${t.to}`} className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5", mine ? "bg-brand-50" : "bg-canvas")}>
+                    <li key={`${t.from}-${t.to}`}>
+                      <Link href={`${base}/settle`} className={cn("flex items-center gap-2 rounded-xl px-3 py-2.5 transition hover:brightness-[0.98]", mine ? "bg-brand-50" : "bg-canvas")}>
                       <Avatar name={f?.display_name ?? "?"} color={f?.avatar_color ?? "#9aa5a0"} iconKey={f?.avatar_key} label={f?.avatar_label} size={26} />
                       <ArrowRight className="size-3.5 text-muted" />
                       <Avatar name={to?.display_name ?? "?"} color={to?.avatar_color ?? "#9aa5a0"} iconKey={to?.avatar_key} label={to?.avatar_label} size={26} />
@@ -141,12 +152,15 @@ export function GroupOverviewView({ group, meId, members, people, balances, summ
                         {f?.display_name} → {to?.display_name}
                       </p>
                       <span className="num text-sm font-bold text-ink">{formatYen(t.amount)}</span>
+                      </Link>
                     </li>
                   );
                 })}
                 {summary.pending.length > 0 && (
                   <li className="pt-1">
-                    <Badge tone="info">確認待ち {summary.pending.length}件</Badge>
+                    <Link href={`${base}/settle`}>
+                      <Badge tone="info">確認待ち {summary.pending.length}件</Badge>
+                    </Link>
                   </li>
                 )}
               </ul>

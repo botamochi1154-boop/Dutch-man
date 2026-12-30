@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { ArrowRight, BellRing, CalendarClock, CircleCheck, Clock, HandCoins, Info, Undo2 } from "lucide-react";
@@ -128,7 +129,9 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
           <ul className="divide-y divide-line">
             {myPays.map((t) => (
               <li key={`p-${t.to}`} className="flex items-center gap-3 px-5 py-3.5">
-                <Avatar name={person(t.to).display_name} color={person(t.to).avatar_color} iconKey={person(t.to).avatar_key} label={person(t.to).avatar_label} size={38} />
+                <Link href={`/groups/${groupId}/members`} className="shrink-0" aria-label={`${name(t.to)}さんをメンバー一覧で見る`}>
+                  <Avatar name={person(t.to).display_name} color={person(t.to).avatar_color} iconKey={person(t.to).avatar_key} label={person(t.to).avatar_label} size={38} />
+                </Link>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{name(t.to)}さんに支払う</p>
                   <Amount value={t.amount} className="text-[15px]" />
@@ -140,7 +143,9 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
             ))}
             {myReceives.map((t) => (
               <li key={`r-${t.from}`} className="flex items-center gap-3 px-5 py-3.5">
-                <Avatar name={person(t.from).display_name} color={person(t.from).avatar_color} iconKey={person(t.from).avatar_key} label={person(t.from).avatar_label} size={38} />
+                <Link href={`/groups/${groupId}/members`} className="shrink-0" aria-label={`${name(t.from)}さんをメンバー一覧で見る`}>
+                  <Avatar name={person(t.from).display_name} color={person(t.from).avatar_color} iconKey={person(t.from).avatar_key} label={person(t.from).avatar_label} size={38} />
+                </Link>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-semibold text-ink">{name(t.from)}さんから受け取る</p>
                   <Amount value={t.amount} tone="plus" className="text-[15px]" />
@@ -271,10 +276,10 @@ export function SettleBoard({ groupId, meId, isAdmin, people, balances, plan, pe
                   .map((b) => (
                     <tr key={b.user_id}>
                       <td className="px-3 py-2.5">
-                        <span className="flex items-center gap-2">
+                        <Link href={b.user_id === meId ? "/settings" : `/groups/${groupId}/members`} className="flex items-center gap-2 hover:opacity-80">
                           <Avatar name={person(b.user_id).display_name} color={person(b.user_id).avatar_color} iconKey={person(b.user_id).avatar_key} label={person(b.user_id).avatar_label} size={24} />
                           <span className="truncate font-semibold text-ink">{name(b.user_id)}</span>
-                        </span>
+                        </Link>
                       </td>
                       <td className="num px-3 py-2.5 text-right text-ink-soft">{formatYen(b.paid)}</td>
                       <td className="num px-3 py-2.5 text-right text-ink-soft">{formatYen(b.share)}</td>

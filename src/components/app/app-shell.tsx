@@ -91,7 +91,12 @@ export function AppShell({
           <Link href="/dashboard" aria-label="ホーム">
             <Logo />
           </Link>
-          <NotificationBell userId={profile.id} initialUnread={unread} />
+          <div className="flex items-center gap-1">
+            <NotificationBell userId={profile.id} initialUnread={unread} />
+            <Link href="/settings" className="rounded-full p-1" aria-label="設定・プロフィール">
+              <Avatar name={profile.display_name} color={profile.avatar_color} iconKey={profile.avatar_key} label={profile.avatar_label} size={30} />
+            </Link>
+          </div>
         </div>
       </header>
 

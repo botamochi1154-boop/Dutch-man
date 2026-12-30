@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bar,
   BarChart,
@@ -59,7 +61,7 @@ export function MonthlyChart({ data }: { data: { label: string; total: number; m
   );
 }
 
-export function CategoryDonut({ data }: { data: { key: string; label: string; value: number; color: string }[] }) {
+export function CategoryDonut({ data }: { data: { key: string; label: string; value: number; color: string; href?: string }[] }) {
   const total = data.reduce((s, d) => s + d.value, 0);
   const rows = data.filter((d) => d.value > 0).sort((a, b) => b.value - a.value);
   if (!total) return <p className="py-12 text-center text-[13px] text-muted">この期間の支出はありません</p>;
@@ -82,20 +84,34 @@ export function CategoryDonut({ data }: { data: { key: string; label: string; va
         </div>
       </div>
       <ul className="w-full space-y-2">
-        {rows.map((d) => (
-          <li key={d.key} className="flex items-center gap-2.5 text-[13px]">
-            <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
-            <span className="flex-1 text-ink-soft">{d.label}</span>
-            <span className="num w-10 text-right text-xs text-muted">{Math.round((d.value / total) * 100)}%</span>
-            <span className="num w-24 text-right font-semibold text-ink">{formatYen(d.value)}</span>
-          </li>
-        ))}
+        {rows.map((d) => {
+          const inner = (
+            <>
+              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: d.color }} />
+              <span className="flex-1 text-ink-soft">{d.label}</span>
+              <span className="num w-10 text-right text-xs text-muted">{Math.round((d.value / total) * 100)}%</span>
+              <span className="num w-24 text-right font-semibold text-ink">{formatYen(d.value)}</span>
+            </>
+          );
+          return (
+            <li key={d.key}>
+              {d.href ? (
+                <Link href={d.href} className="-mx-2 flex items-center gap-2.5 rounded-lg px-2 py-0.5 text-[13px] hover:bg-canvas" aria-label={`${d.label}の支出を見る`}>
+                  {inner}
+                </Link>
+              ) : (
+                <div className="flex items-center gap-2.5 text-[13px]">{inner}</div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
 }
 
-export function GroupBars({ data }: { data: { name: string; value: number }[] }) {
+export function GroupBars({ data }: { data: { name: string; value: number; href?: string }[] }) {
+  const router = useRouter();
   const h = Math.max(120, data.length * 44 + 20);
   return (
     <div className="w-full" style={{ height: h }}>
@@ -105,7 +121,18 @@ export function GroupBars({ data }: { data: { name: string; value: number }[] })
           <XAxis type="number" tick={AXIS} axisLine={false} tickLine={false} tickFormatter={(v) => yenTick(Number(v))} />
           <YAxis type="category" dataKey="name" tick={{ ...AXIS, fill: "#46524c" }} axisLine={false} tickLine={false} width={96} />
           <Tooltip {...tooltipStyle} formatter={(v) => formatYen(Number(v))} />
-          <Bar dataKey="value" name="総支出" fill={SERIES.groupTotal} radius={[0, 4, 4, 0]} maxBarSize={22} />
+          <Bar
+            dataKey="value"
+            name="総支出"
+            fill={SERIES.groupTotal}
+            radius={[0, 4, 4, 0]}
+            maxBarSize={22}
+            cursor="pointer"
+            onClick={(d) => {
+              const href = (d as { payload?: { href?: string } }).payload?.href;
+              if (href) router.push(href);
+            }}
+          />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Crown, LogOut, ShieldCheck, Trash2, UserMinus } from "lucide-react";
@@ -96,16 +97,32 @@ export function MemberManager({
             const canRemove = !me && isAdmin && m.role !== "owner" && !(m.role === "admin" && myRole !== "owner");
             return (
               <li key={m.id} className="flex items-center gap-3 px-5 py-3">
-                <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={38} />
+                {me ? (
+                  <Link href="/settings" className="shrink-0" aria-label="自分のプロフィールを編集">
+                    <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={38} />
+                  </Link>
+                ) : (
+                  <Avatar name={p?.display_name ?? "?"} color={p?.avatar_color ?? "#9aa5a0"} iconKey={p?.avatar_key} label={p?.avatar_label} size={38} />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-ink">
-                    {p?.display_name ?? "?"}
+                    {me ? (
+                      <Link href="/settings" className="truncate hover:text-brand-700">
+                        {p?.display_name ?? "?"}
+                      </Link>
+                    ) : (
+                      (p?.display_name ?? "?")
+                    )}
                     {me && <span className="text-xs font-normal text-muted">（あなた）</span>}
                     {m.role === "owner" && <Crown className="size-3.5 text-warn" aria-label="オーナー" />}
                   </p>
                   <p className="text-[11px] text-muted">
                     {formatDateTime(m.joined_at)} に参加
-                    {bal !== 0 && <span className="ml-1">・未精算あり</span>}
+                    {bal !== 0 && (
+                      <Link href={`/groups/${groupId}/settle`} className="ml-1 font-semibold text-brand-700 hover:underline">
+                        ・未精算あり
+                      </Link>
+                    )}
                   </p>
                 </div>
                 {m.role !== "member" && <Badge tone={m.role === "owner" ? "warn" : "brand"}>{ROLE_LABELS[m.role]}</Badge>}

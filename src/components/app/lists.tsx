@@ -73,6 +73,23 @@ export function ExpenseList({
   );
 }
 
+/** 活動の記録から、タップしたときに開く画面 */
+function activityHref(l: ActivityLog): string {
+  const g = `/groups/${l.group_id}`;
+  switch (l.entity_type) {
+    case "expense":
+      return l.entity_id ? `${g}/expenses/${l.entity_id}` : `${g}/expenses`;
+    case "settlement":
+      return `${g}/settle`;
+    case "member":
+    case "invitation":
+    case "join_request":
+      return `${g}/members`;
+    default:
+      return g;
+  }
+}
+
 export function ActivityFeed({
   logs,
   people,
@@ -90,7 +107,8 @@ export function ActivityFeed({
       {logs.map((l, i) => {
         const actor = (l.actor_id && people[l.actor_id]) || unknown;
         return (
-          <li key={l.id} className="relative flex gap-3 py-2.5">
+          <li key={l.id} className="relative">
+            <Link href={activityHref(l)} className="-mx-2 flex gap-3 rounded-xl px-2 py-2.5 hover:bg-canvas/70">
             {i < logs.length - 1 && <span className="absolute left-[15px] top-10 bottom-0 w-px bg-line" aria-hidden />}
             <Avatar name={actor.display_name} color={actor.avatar_color} iconKey={actor.avatar_key} label={actor.avatar_label} size={30} />
             <div className="min-w-0 flex-1 pt-0.5">
@@ -103,6 +121,8 @@ export function ActivityFeed({
                 {groupNames?.[l.group_id] && <>・{groupNames[l.group_id]}</>}
               </p>
             </div>
+            <ChevronRight className="mt-1.5 size-4 shrink-0 text-line" />
+            </Link>
           </li>
         );
       })}

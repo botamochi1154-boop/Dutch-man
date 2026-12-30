@@ -27,11 +27,13 @@ export function GroupChrome({
     { href: `${base}/members`, label: "メンバー" },
   ];
   const compact = /\/expenses\/(new|[0-9a-f-]{36})/.test(path);
+  const editing = /\/expenses\/([0-9a-f-]{36})\/edit/.exec(path);
+  const backHref = editing ? `${base}/expenses/${editing[1]}` : `${base}/expenses`;
 
   if (compact) {
     return (
       <div className="mb-4 flex items-center justify-between gap-3">
-        <Link href={`${base}/expenses`} className="inline-flex min-w-0 items-center gap-1 text-[13px] font-semibold text-muted hover:text-ink">
+        <Link href={backHref} className="inline-flex min-w-0 items-center gap-1 text-[13px] font-semibold text-muted hover:text-ink">
           <ChevronLeft className="size-4 shrink-0" />
           <GroupBadge icon={group.icon} color={group.color} size={22} className="rounded-md" />
           <span className="truncate">{group.name}</span>
@@ -44,12 +46,18 @@ export function GroupChrome({
   return (
     <div className="mb-5">
       <div className="flex items-center gap-3.5">
-        <GroupBadge icon={group.icon} color={group.color} size={52} />
+        <Link href={base} aria-label={`${group.name}のトップ`} className="shrink-0">
+          <GroupBadge icon={group.icon} color={group.color} size={52} />
+        </Link>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-[22px] font-extrabold tracking-tight text-ink lg:text-2xl">{group.name}</h1>
+          <Link href={base} className="block">
+            <h1 className="truncate text-[22px] font-extrabold tracking-tight text-ink lg:text-2xl">{group.name}</h1>
+          </Link>
           <div className="mt-1 flex items-center gap-2">
-            <AvatarStack people={memberAvatars} size={22} max={6} />
-            <span className="text-xs text-muted">{memberAvatars.length}人</span>
+            <Link href={`${base}/members`} className="flex items-center gap-2 rounded-lg hover:opacity-80" aria-label={`メンバー${memberAvatars.length}人を見る`}>
+              <AvatarStack people={memberAvatars} size={22} max={6} />
+              <span className="text-xs text-muted">{memberAvatars.length}人</span>
+            </Link>
             <span className="hidden sm:inline">
               <RealtimeSync groupIds={[group.id]} showStatus />
             </span>
