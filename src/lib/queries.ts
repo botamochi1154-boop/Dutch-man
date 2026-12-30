@@ -44,19 +44,20 @@ export async function requireUser() {
 
 export const getMyProfile = cache(async (): Promise<Profile & { email: string }> => {
   const { supabase, user } = await requireUser();
-  const res = await supabase.from("profiles").select("id, display_name, avatar_color").eq("id", user.id).maybeSingle();
+  const res = await supabase.from("profiles").select("id, display_name, avatar_color, avatar_key").eq("id", user.id).maybeSingle();
   const p = must<Profile | null>(res, null);
   return {
     id: user.id,
     display_name: p?.display_name ?? user.email?.split("@")[0] ?? "ユーザー",
     avatar_color: p?.avatar_color ?? "#1F7A55",
+    avatar_key: p?.avatar_key ?? null,
     email: user.email ?? "",
   };
 });
 
 /** 自分と、同じグループのメンバーのプロフィール（RLS で他人は返らない） */
 export async function getPeople(db: ServerSupabase): Promise<PeopleMap> {
-  const rows = must<Profile[]>(await db.from("profiles").select("id, display_name, avatar_color"), []);
+  const rows = must<Profile[]>(await db.from("profiles").select("id, display_name, avatar_color, avatar_key"), []);
   return Object.fromEntries(rows.map((p) => [p.id, p]));
 }
 
@@ -180,7 +181,7 @@ export async function getJoinRequests(db: ServerSupabase, groupId: string): Prom
 /** 承認待ちの申請者名は profiles の RLS では見えないため、申請情報から表示用に補う */
 export async function getRequesterNames(db: ServerSupabase, userIds: string[]): Promise<PeopleMap> {
   if (!userIds.length) return {};
-  const rows = must<Profile[]>(await db.from("profiles").select("id, display_name, avatar_color").in("id", userIds), []);
+  const rows = must<Profile[]>(await db.from("profiles").select("id, display_name, avatar_color, avatar_key").in("id", userIds), []);
   return Object.fromEntries(rows.map((p) => [p.id, p]));
 }
 

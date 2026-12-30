@@ -1,5 +1,6 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { CircleAlert, CircleCheck, Info, TriangleAlert } from "lucide-react";
+import { AVATAR_PRESETS } from "@/lib/constants";
 import { cn, initial } from "@/lib/utils";
 
 export function Badge({
@@ -28,13 +29,33 @@ export function Avatar({
   size = 36,
   className,
   ring,
+  iconKey,
 }: {
   name: string;
   color: string;
   size?: number;
   className?: string;
   ring?: boolean;
+  iconKey?: string | null;
 }) {
+  const preset = iconKey ? AVATAR_PRESETS.find((p) => p.key === iconKey) : undefined;
+  if (preset) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- 小さな固定サイズの静的画像のため next/image は使わない
+      <img
+        src={preset.src}
+        alt=""
+        aria-hidden
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className={cn("inline-block shrink-0 rounded-full object-cover select-none", ring && "ring-2 ring-white", className)}
+        style={{ width: size, height: size }}
+      />
+    );
+  }
   return (
     <span
       aria-hidden
@@ -50,13 +71,13 @@ export function Avatar({
   );
 }
 
-export function AvatarStack({ people, max = 5, size = 28 }: { people: { name: string; color: string }[]; max?: number; size?: number }) {
+export function AvatarStack({ people, max = 5, size = 28 }: { people: { name: string; color: string; iconKey?: string | null }[]; max?: number; size?: number }) {
   const shown = people.slice(0, max);
   const rest = people.length - shown.length;
   return (
     <div className="flex -space-x-2">
       {shown.map((p, i) => (
-        <Avatar key={i} name={p.name} color={p.color} size={size} ring />
+        <Avatar key={i} name={p.name} color={p.color} iconKey={p.iconKey} size={size} ring />
       ))}
       {rest > 0 && (
         <span

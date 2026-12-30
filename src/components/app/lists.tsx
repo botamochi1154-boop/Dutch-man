@@ -92,7 +92,7 @@ export function ActivityFeed({
         return (
           <li key={l.id} className="relative flex gap-3 py-2.5">
             {i < logs.length - 1 && <span className="absolute left-[15px] top-10 bottom-0 w-px bg-line" aria-hidden />}
-            <Avatar name={actor.display_name} color={actor.avatar_color} size={30} />
+            <Avatar name={actor.display_name} color={actor.avatar_color} iconKey={actor.avatar_key} size={30} />
             <div className="min-w-0 flex-1 pt-0.5">
               <p className="text-[13px] leading-relaxed text-ink">
                 <span className="font-semibold">{l.actor_id === meId ? "あなた" : actor.display_name}</span>
