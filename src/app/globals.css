@@ -60,6 +60,19 @@
   input[type="date"]::-webkit-calendar-picker-indicator {
     opacity: 0.5;
   }
+  /* iPhone の Safari は日付欄に固有の最小幅があり、狭い画面でカードからはみ出すため */
+  input[type="date"] {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  input[type="date"]::-webkit-date-and-time-value {
+    text-align: left;
+    margin: 0;
+  }
 }
 
 @utility num {

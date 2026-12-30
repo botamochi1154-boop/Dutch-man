@@ -295,7 +295,7 @@ export function ExpenseForm({
               const on = selected.has(m.userId);
               const share = shareOf(m.userId);
               return (
-                <li key={m.userId} className="flex items-center gap-3 py-2.5">
+                <li key={m.userId} className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
                   <button
                     type="button"
                     onClick={() => toggle(m.userId)}
@@ -309,13 +309,13 @@ export function ExpenseForm({
                     {on && <Check className="size-4" strokeWidth={3} />}
                   </button>
                   <Avatar name={m.name} color={m.color} iconKey={m.iconKey} label={m.label} size={30} className={cn(!on && "opacity-40")} />
-                  <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", on ? "text-ink" : "text-muted")}>
+                  <span className={cn("min-w-[5.5rem] flex-1 truncate text-sm font-medium", on ? "text-ink" : "text-muted")}>
                     {m.userId === meId ? "あなた" : m.name}
                     {m.userId === paidBy && <span className="ml-1.5 text-[11px] font-semibold text-brand-700">支払者</span>}
                   </span>
 
                   {method === "exact" && on ? (
-                    <div className="relative w-28">
+                    <div className="relative ml-auto w-28">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted">¥</span>
                       <Input
                         inputMode="numeric"
@@ -326,7 +326,7 @@ export function ExpenseForm({
                       />
                     </div>
                   ) : method === "percent" && on ? (
-                    <div className="flex items-center gap-2">
+                    <div className="ml-auto flex items-center gap-2">
                       <span className="num w-16 text-right text-[11px] text-muted">{share !== undefined ? formatYen(share) : ""}</span>
                       <div className="relative w-20">
                         <Input
