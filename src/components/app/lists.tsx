@@ -8,7 +8,7 @@ import { formatDate, formatRelative } from "@/lib/dates";
 import { formatYen } from "@/lib/money";
 import type { ActivityLog, Expense, PeopleMap } from "@/lib/types";
 
-const unknown = { display_name: "退会したユーザー", avatar_color: "#9aa5a0" };
+const unknown: { display_name: string; avatar_color: string; avatar_key?: string | null } = { display_name: "退会したユーザー", avatar_color: "#9aa5a0", avatar_key: null };
 
 export function ExpenseList({
   expenses,

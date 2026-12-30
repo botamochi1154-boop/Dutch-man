@@ -17,10 +17,15 @@ export async function updateProfile(_prev: FormState, formData: FormData): Promi
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { error: toMessage("NOT_AUTHENTICATED") };
-  const { error } = await supabase
+  let { error } = await supabase
     .from("profiles")
     .update({ display_name: name, avatar_color: color, avatar_key: key || null })
     .eq("id", data.user.id);
+  // avatar_key 列が無いデータベースでは、名前と色だけ保存する
+  if (error && (error.code === "42703" || error.code === "PGRST204")) {
+    ({ error } = await supabase.from("profiles").update({ display_name: name, avatar_color: color }).eq("id", data.user.id));
+    if (!error && key) return { error: "名前と色は保存しました。アイコンは今は選べません。" };
+  }
   if (error) return { error: toMessage(error) };
   revalidatePath("/", "layout");
   return { success: "プロフィールを保存しました。" };
